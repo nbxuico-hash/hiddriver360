@@ -1076,8 +1076,8 @@ int interruptHandler(DWORD deviceHandle, int32_t a2) {
 
 			buttonReport.a_button = (b1 & SWITCH_BTN_B) ? 1 : 0;
 			buttonReport.b_button = (b1 & SWITCH_BTN_A) ? 1 : 0;
-			buttonReport.x_button = (b1 & SWITCH_BTN_X) ? 1 : 0;
-			buttonReport.y_button = (b1 & SWITCH_BTN_Y) ? 1 : 0;
+			buttonReport.x_button = (b1 & SWITCH_BTN_Y) ? 1 : 0;
+			buttonReport.y_button = (b1 & SWITCH_BTN_X) ? 1 : 0;
 			buttonReport.r1 = (b1 & SWITCH_BTN_R) ? 1 : 0;
 			buttonReport.l1 = (b2 & SWITCH_BTN_L) ? 1 : 0;
 			buttonReport.r2 = (b1 & SWITCH_BTN_ZR) ? 1 : 0;
