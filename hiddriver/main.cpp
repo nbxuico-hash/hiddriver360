@@ -1076,8 +1076,8 @@ int interruptHandler(DWORD deviceHandle, int32_t a2) {
 
 			buttonReport.a_button = (b1 & SWITCH_BTN_B) ? 1 : 0;
 			buttonReport.b_button = (b1 & SWITCH_BTN_A) ? 1 : 0;
-			buttonReport.x_button = (b1 & SWITCH_BTN_Y) ? 1 : 0;
-			buttonReport.y_button = (b1 & SWITCH_BTN_X) ? 1 : 0;
+			buttonReport.x_button = (b1 & SWITCH_BTN_X) ? 1 : 0;
+			buttonReport.y_button = (b1 & SWITCH_BTN_Y) ? 1 : 0;
 			buttonReport.r1 = (b1 & SWITCH_BTN_R) ? 1 : 0;
 			buttonReport.l1 = (b2 & SWITCH_BTN_L) ? 1 : 0;
 			buttonReport.r2 = (b1 & SWITCH_BTN_ZR) ? 1 : 0;
@@ -1394,8 +1394,8 @@ NTSTATUS XInputdReadStateHook(DWORD dwDeviceContext, PDWORD pdwPacketNumber, PXI
 
 		if (b.a_button)    pInputData->wButtons |= XINPUT_GAMEPAD_A;
 		if (b.b_button)   pInputData->wButtons |= XINPUT_GAMEPAD_B;
-		if (b.y_button) pInputData->wButtons |= XINPUT_GAMEPAD_Y;
-		if (b.x_button)   pInputData->wButtons |= XINPUT_GAMEPAD_X;
+		if (b.y_button) pInputData->wButtons |= XINPUT_GAMEPAD_X;
+		if (b.x_button)   pInputData->wButtons |= XINPUT_GAMEPAD_Y;
 		if (b.start)    pInputData->wButtons |= XINPUT_GAMEPAD_START;
 		if (b.back)     pInputData->wButtons |= XINPUT_GAMEPAD_BACK;
 		if (b.r3)       pInputData->wButtons |= XINPUT_GAMEPAD_RIGHT_THUMB;
