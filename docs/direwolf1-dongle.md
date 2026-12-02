@@ -54,3 +54,40 @@ Referencia de formato: https://learn.microsoft.com/en-us/openspecs/windows_proto
 2. Iniciar captura, **entao** conectar dongle com controle ligado; repouso 3 segundos, apertar A tres vezes, mover o analogico esquerdo e parar. Parar captura e salvar `.pcapng`.
 3. Enviar o arquivo da captura; revisar dados sensiveis, pois pacotes de outros dispositivos USB podem ter sido registrados.
 4. Preferencialmente enviar tambem exportacao de descritores do USB Device Tree Viewer (sem seriais pessoais).
+
+
+## Wireshark / USBPcap: captura real concluida em 2026-12-02
+**Apenas dados tecnicos depurados**; NAO subir o PCAP original ao repositorio, pois pode conter identificadores USB/seriais.
+
+- 35.638 registros (97,07 segundos). Duas enumeracoes do mesmo dispositivo no barramento 1: enderecos USB 8 e 9.
+- Ambos os `Device Descriptors`: `VID:PID = 045E:028E`, produto `Flydigi Direwolf` (string USB).
+- `Configuration Descriptor` = **48 bytes**, com exatamente **1 interface USB fisica**: `bInterfaceClass FF`, `bInterfaceSubClass 5D`, `bInterfaceProtocol 01` (XUSB). Os itens HID visiveis no Windows podem ser interfaces logicas criadas pelo xusb22/HidUsb e NAO comprovam uma segunda interface fisica HID no dongle.
+- Endpoint **IN 0x81**: interrupt, `wMaxPacketSize=0x0040` (64 bytes), intervalo 4 ms.
+- Endpoint **OUT 0x02**: interrupt, `wMaxPacketSize=0x0040` (64 bytes), intervalo 8 ms.
+- Descritor XUSB tipo 0x21 declara `bLength=0x10` (16 bytes), diferente do formato 0x11 de 17 bytes ilustrado na especificacao Microsoft; confirmar tolerancia e formato alternativo antes de alterar o console.
+- 17.784 transferencias IN de **32 bytes**, todas com prefixo `00 14`: 1.098 no endereco USB 8 e 16.686 no endereco 9. Isto e compativel com o **relatorio XUSB 0x00 de 20 bytes dentro de transferencia de 32 bytes**. Portanto, o decodificador existente aceita o pacote com `length >= 20` e ignora o restante.
+- No segundo ciclo, o botao A surge **tres vezes** como `bmButtons=0x1000` (tempos aproximados desde inicio: 49,598 s, 50,798 s, 52,158 s). Outro botao `0x0040` (L3) aparece por volta de 87,314 s. Gatilhos LT/RT atingem 255. Analogicos variam.
+- **Ressalva**: bytes 14-19 (reservados no relatorio padrao Microsoft) NAO permanecem zero em todos os pacotes. Portanto, isso nao prova conformidade estrita; o decodificador usa apenas campos documentados ate offset 13.
+
+### Sequencia observada na enumeracao do Windows
+Em ambas as enumeracoes:
+- `EP 0x02` OUT: `01 03 02` (controle/LED)
+- Control SETUP IN `C1 01 00 01 00 00 14 00` (pedido do host de 20 bytes)
+- Control SETUP IN `C1 01 00 00 00 00 08 00` (pedido do host de 8 bytes)
+- `EP 0x02` OUT: `02 08 03` (interpretado por pesquisas externas como inicializacao de radio)
+- `EP 0x81` IN: relatorios de estado a cada ~4 ms.
+
+A captura documenta o comportamento do **driver Windows**, nao demonstra que o Xbox executa os mesmos pedidos nem o efeito individual de cada comando; ha operacoes assincronas em sequencia. Alguns dados retornados pelos pedidos vendor sao identificadores e nao devem ser copiados a documentos publicos.
+
+### Implicacoes para a implementacao do Xbox 360
+1. O `HidAddDeviceHook` existente atua somente na interface HID fisica `03/00/00`; nao cobre esta interface USB real `FF/5D/01`. Um mapeamento JSON de botoes nao basta.
+2. O `VID:PID 045E:028E` e generico de controle Xbox 360. **Nao** aplicar hooks/regras globalmente por VID/PID, para nao interferir nos controles oficiais.
+3. Verificar primeiro a camada nativa XUSB/Wgc, tamanho de max packet (64), descritor XUSB (16 bytes), requisitos de autenticacao e inicializacao. So reproduzir pedidos vendor/OUT em momento apropriado **apos** validar parametros e evitar hooks que causariam travamentos no console.
+4. Os 32 bytes por transferencia, mesmo com maximo anunciado de 64 bytes, indicam que NAO basta aumentar o tamanho do buffer indiscriminadamente.
+5. Os testes em `tests/test_direwolf_xusb.cpp` incluem vetores reais de 32 bytes para A, LT, RT, alem do report sintetico de 20 bytes.
+6. **Nao ha plugin .xex funcional ainda**. Faltam implementacao USB/XUSB na console, compilacao XEDK e testes controlados.
+
+Fontes:
+- Especificacao Microsoft dos reports: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-xusbi/e79d4543-9614-4db7-9321-f018575e30e3
+- Especificacao Microsoft XUSB dos endpoints: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-xusbi/12a8ed64-e02f-46d6-8fcd-70a5d3eaff54
+- Projeto experimental 64XInputPatch: https://github.com/memon4ik/64XInputPatch (outro Flydigi, nao validado no Direwolf 1)
