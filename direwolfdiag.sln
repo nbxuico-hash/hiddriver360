@@ -1,0 +1,18 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.28307.271
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "direwolf360-diag-v01", "direwolfdiag\direwolfdiag.vcxproj", "{DD1AB785-0D34-4CD4-BE1C-AB7929FB7A47}"
+EndProject
+Global
+ GlobalSection(SolutionConfigurationPlatforms) = preSolution
+  Release Retail|Xbox 360 = Release Retail|Xbox 360
+ EndGlobalSection
+ GlobalSection(ProjectConfigurationPlatforms) = postSolution
+  {DD1AB785-0D34-4CD4-BE1C-AB7929FB7A47}.Release Retail|Xbox 360.ActiveCfg = Release Retail|Xbox 360
+  {DD1AB785-0D34-4CD4-BE1C-AB7929FB7A47}.Release Retail|Xbox 360.Build.0 = Release Retail|Xbox 360
+ EndGlobalSection
+ GlobalSection(SolutionProperties) = preSolution
+  HideSolutionNode = FALSE
+ EndGlobalSection
+EndGlobal
