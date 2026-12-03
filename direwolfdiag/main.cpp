@@ -57,19 +57,19 @@ static FILE* OpenLog(const char** selectedPath) {
 static DWORD WINAPI DiagnosticThread(LPVOID) {
     const char* path = NULL;
     FILE* file = OpenLog(&path);
-    DbgPrint("DIREWOLF360 DIAG V0.1: started, log=%s\\r\\n", path);
+    DbgPrint("DIREWOLF360 DIAG V0.1: started, log=%s\r\n", path);
     if (!file) {
-        DbgPrint("DIREWOLF360 DIAG V0.1: could not open a log file; aborting\\r\\n");
+        DbgPrint("DIREWOLF360 DIAG V0.1: could not open a log file; aborting\r\n");
         return 1;
     }
 
-    fprintf(file, "DIREWOLF360 DIAGNOSTIC V0.1 | read-only XInputGetState\\n");
-    fprintf(file, "FILE=%s\\n", path);
-    fprintf(file, "DURATION_MS=%lu POLL_MS=%lu\\n",
+    fprintf(file, "DIREWOLF360 DIAGNOSTIC V0.1 | read-only XInputGetState\n");
+    fprintf(file, "FILE=%s\n", path);
+    fprintf(file, "DURATION_MS=%lu POLL_MS=%lu\n",
         (unsigned long)kDurationMs, (unsigned long)kPollMs);
-    fprintf(file, "SCOPE=post-XInput only; NOT USB enumeration/auth/handshake/endpoint diagnostics\\n");
-    fprintf(file, "TEST=begin unplugged, plug dongle, press A three times, move left stick, press LT/RT\\n");
-    fprintf(file, "FIELDS=t_ms,slot,status_hex,packet,buttons_hex,LT,RT,LX,LY,RX,RY\\n");
+    fprintf(file, "SCOPE=post-XInput only; NOT USB enumeration/auth/handshake/endpoint diagnostics\n");
+    fprintf(file, "TEST=begin unplugged, plug dongle, press A three times, move left stick, press LT/RT\n");
+    fprintf(file, "FIELDS=t_ms,slot,status_hex,packet,buttons_hex,LT,RT,LX,LY,RX,RY\n");
     fflush(file);
 
     PlayerSnapshot players[4];
@@ -100,7 +100,7 @@ static DWORD WINAPI DiagnosticThread(LPVOID) {
 
             if (statusChanged || heartbeatDue || changeDue) {
                 if (status == ERROR_SUCCESS) {
-                    fprintf(file, "%lu,%lu,0x%08lX,%lu,0x%04X,%u,%u,%d,%d,%d,%d\\n",
+                    fprintf(file, "%lu,%lu,0x%08lX,%lu,0x%04X,%u,%u,%d,%d,%d,%d\n",
                         (unsigned long)elapsed, (unsigned long)slot,
                         (unsigned long)status, (unsigned long)state.dwPacketNumber,
                         (unsigned)state.Gamepad.wButtons,
@@ -109,7 +109,7 @@ static DWORD WINAPI DiagnosticThread(LPVOID) {
                         (int)state.Gamepad.sThumbLX, (int)state.Gamepad.sThumbLY,
                         (int)state.Gamepad.sThumbRX, (int)state.Gamepad.sThumbRY);
                 } else {
-                    fprintf(file, "%lu,%lu,0x%08lX,-,-,-,-,-,-,-,-\\n",
+                    fprintf(file, "%lu,%lu,0x%08lX,-,-,-,-,-,-,-,-\n",
                         (unsigned long)elapsed, (unsigned long)slot, (unsigned long)status);
                 }
                 p->lastLogMs = elapsed;
@@ -129,18 +129,18 @@ static DWORD WINAPI DiagnosticThread(LPVOID) {
         Sleep(kPollMs);
     }
 
-    fprintf(file, "SUMMARY\\n");
+    fprintf(file, "SUMMARY\n");
     for (DWORD i = 0; i < 4; ++i) {
-        fprintf(file, "slot=%lu polls=%lu success=%lu meaningful_changes=%lu last_status=0x%08lX\\n",
+        fprintf(file, "slot=%lu polls=%lu success=%lu meaningful_changes=%lu last_status=0x%08lX\n",
             (unsigned long)i, (unsigned long)players[i].pollCount,
             (unsigned long)players[i].successfulPolls,
             (unsigned long)players[i].stateChanges,
             (unsigned long)players[i].previousStatus);
     }
-    fprintf(file, "END=complete\\n");
+    fprintf(file, "END=complete\n");
     fflush(file);
     fclose(file);
-    DbgPrint("DIREWOLF360 DIAG V0.1: completed, log=%s\\r\\n", path);
+    DbgPrint("DIREWOLF360 DIAG V0.1: completed, log=%s\r\n", path);
     return 0;
 }
 
@@ -152,7 +152,7 @@ BOOL APIENTRY DllMain(HANDLE, DWORD reason, PVOID) {
             (LPTHREAD_START_ROUTINE)DiagnosticThread, NULL,
             (EX_CREATE_FLAG_SUSPENDED | EX_CREATE_FLAG_SYSTEM | 0x18000424));
         if (!thread) {
-            DbgPrint("DIREWOLF360 DIAG V0.1: thread creation failed\\r\\n");
+            DbgPrint("DIREWOLF360 DIAG V0.1: thread creation failed\r\n");
             return TRUE;
         }
         XSetThreadProcessor(thread, 4);
