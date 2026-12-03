@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const DWORD kDurationMs = 60000;
+static const DWORD kDurationMs = 300000; // 5 min: allow time after BadUpdate plugin startup
 static const DWORD kPollMs = 100;
 static const DWORD kMinChangeLogMs = 180;
 static const DWORD kHeartbeatMs = 2000;
