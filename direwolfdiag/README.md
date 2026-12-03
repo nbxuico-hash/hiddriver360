@@ -4,7 +4,7 @@ Este é um **plugin experimental de diagnostico**, nao um driver funcional do do
 A versao 0.1 mede **exclusivamente a camada XInput visivel para os jogos**.
 
 ## O que esta versao faz
-- Le `XInputGetState` dos slots 0, 1, 2 e 3 a cada 100 ms por 60 segundos.
+- Le `XInputGetState` dos slots 0, 1, 2 e 3 a cada 100 ms por 5 minutos.
 - Registra transicoes de estado, botoes, gatilhos, analogicos, pacotes XInput e respostas `ERROR_SUCCESS` / `ERROR_DEVICE_NOT_CONNECTED`.
 - Escreve um log `direwolf360-diag-v01.txt` preferencialmente no alias `HDD:\\` (com tentativas de `Hdd1:\\`, `USB0:\\`, `GAME:\\`).
 - Restringe-se a chamadas padrao de XInput; **nao altera kernel, Wgc, XSM3, USB, autenticacao, enderecos de memoria ou hooks**.
@@ -29,10 +29,10 @@ Os arquivos `direwolfdiag/main.cpp`, `direwolfdiag/direwolfdiag.vcxproj` e `dire
 1. Fazer backup dos arquivos atuais do HidDriver360 e de suas configuracoes.
 2. Nao substituir `hiddriver.xex` e nao mexer em `launch.ini`, nem carregar outro patch de autenticacao USB ao mesmo tempo.
 3. Copiar **`direwolf360-diag-v01.xex`**, se compilado, para uma pasta separada no HDD por FTP.
-4. Carregar **temporariamente como plugin XEX pelo mesmo mecanismo de BadUpdate que ja funcionou** para o HidDriver360. Este arquivo é DLL/plugin, nao um jogo ou um `default.xex` independente; a forma exata de carregamento depende do loader instalado.
+4. Configurar o novo XEX **no mesmo carregador de plugins que ja funciona** no ambiente BadUpdate/BadAvatar, sem substituir o antigo. Se for DashLaunch/launch.ini, a alteracao normalmente so tem efeito depois de reiniciar e executar o exploit novamente. Evitar que o diagnostico e o HidDriver360 disputem o mesmo slot ou que coexistam sem necessidade. Este arquivo é DLL/plugin, nao um jogo ou um `default.xex` independente; a forma exata de carregamento depende do loader instalado.
 5. Iniciar o teste com dongle desconectado, sem outros controles USB (use controle legitimo necessario para abrir o loader, mas desconecte-o quando possivel; isso pode contaminar o slot).
-6. Depois de carregar o XEX, aguardar ~8 segundos; conectar o receptor e parear o Direwolf.
-7. Aguardar 5 segundos, pressionar o A por tres vezes, depois mover o analogico esquerdo e acionar LT/RT separadamente. Toda a sessao dura 60 s.
+6. Depois de iniciar o exploit com o plugin ja configurado e carregado, aguardar a dashboard/Aurora estabilizar. Dentro dos 5 minutos da ativacao, conectar o receptor e parear o Direwolf. Se o loader so aplica plugins apos reiniciar, reiniciar o Xbox, executar BadUpdate de novo e entao iniciar o teste.
+7. Aguardar 5 segundos, pressionar o A por tres vezes, depois mover o analogico esquerdo e acionar LT/RT separadamente. Toda a sessao dura 5 minutos.
 8. Esperar o diagnostico terminar. Pelo FTP, procurar `direwolf360-diag-v01.txt` na raiz de HDD (ou USB / GAME de acordo com os aliases existentes).
 9. Enviar **o arquivo de texto** resultante para analise. Se nao existir log, informar o comportamento, local do carregamento e caminhos montados; nesse caso a escrita falhou ou a rotina nem chegou a rodar.
 
@@ -47,3 +47,7 @@ O codigo usa apenas API padrao de entrada e grava um arquivo; e menos invasivo d
 
 ## Futuro (fora do escopo da v0.1)
 A versao 0.2, condicionada ao log, vai procurar um ponto **seguro, especifico do dispositivo** na enumeracao XUSB e medir abertura de endpoint e entrada de reports `00 14` sem desabilitar verificacoes globais. Dados de Wireshark existentes ja documentados em `docs/direwolf1-dongle.md`.
+
+
+## Importante: reinicio e persistencia
+No BadUpdate, desligar/reiniciar remove as alteracoes temporarias do exploit. Um XEX listado no launch.ini **so sera carregado apos o proximo boot do ambiente explorado**, se o payload realmente carregar DashLaunch e os plugins. O simples reinicio sem executar novamente BadUpdate nao ativa o diagnostico. O teste v0.1 fica ativo por **5 minutos a partir do carregamento**, para haver tempo de acessar Aurora e pressionar botoes. Ainda nao foi compilado nem validado no console.
