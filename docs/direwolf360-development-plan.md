@@ -62,3 +62,9 @@ Gate: teclado virtual/menu, jogo, segundo controle e reconexao testados sem trav
 
 ## Proxima entrega concreta
 **Primeiro XEX de diagnostico somente-leitura (Fase 1)** apos confirmar interface do ponto de hook XUSB e ambiente de compilacao. Nao aplicar patch cego no `Wgc`, nao alterar launch.ini, nao substituir hiddriver.xex.
+
+
+## Atualizacao 2026-12-04 — confirmado funcionamento via AnyController no PS4
+O usuario confirmou que Flydigi Direwolf 1 com dongle 2.4 GHz funciona no PS4 Fat (FW 12.00, BD-JB), usando AnyController v1.2.0-beta.2. O fonte daquela tag usa interface XUSB `FF/5D/01`, interrupt IN do descritor (fallback `0x81`), reports `00 14` com `len>=20`, sem handshake especial para familia Xbox 360. Consultar `docs/anycontroller-ps4-comparison.md`.
+
+**Nova ordem sugerida apos o diagnostico v0.1:** instrumentar a enumeracao Wgc/XUSB e tamanho de endpoint (64), diferenciar polling/transferencia recebida de parser/estado XInput, e **so depois** verificar se handshake vendor Windows precisa ser reproduzido. A implementacao AnyController PS4 indica que um handshake explicito nao e necessariamente obrigatorio em todos os anfitrioes. Nao transportar codigo `sceUsbd` ou pad virtual Sony para Xbox.
